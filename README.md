@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # WanderLust — Smart Vacation & Hotel Booking Platform
 
 > **Explore. Dream. Discover.**  
@@ -302,3 +303,6 @@ npm run seed
 - [x] Complete dark-themed admin management suite with 4 KPI growth cards, revenue chart, and inventory CRUD
 - [x] 1-Click Demo User and Demo Admin login shortcuts
 - [x] Full error handling, animated toast alerts, skeleton loading placeholders, and friendly empty states
+=======
+# Wanderlust
+>>>>>>> c7d5b55b196727f0e4bbcea641ab1cc9553d0bbb
