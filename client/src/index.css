@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Signature WanderLust Warm Luxury Gold Brand Palette */
+  --brand-color: #C5A059;
+  --brand-gold: #C5A059;
+  --brand-gold-hover: #B38E46;
+  --brand-gold-light: #FBF6EB;
+  --brand-gold-muted: #D8C49D;
+
+  /* Interactive UI Accent (Rich Royal Purple) */
+  --brand-purple: #5B2EFF;
+  --brand-purple-hover: #4820D9;
+
+  /* Typography System */
+  --text-primary: #1C1917; /* Deep charcoal/warm stone for high contrast */
+  --text-secondary: #57534E; /* Warm muted charcoal */
+  --text-muted: #78716C;
+  --text-on-dark: #FDFBF7; /* Warm white/ivory on dark backgrounds */
+  --text-on-dark-muted: #E7E5E4;
+  --text-on-light: #1C1917;
+
+  /* Overlays */
+  --overlay-dark: rgba(18, 16, 24, 0.48);
+  --overlay-light: rgba(255, 255, 255, 0.85);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  
+  body {
+    @apply text-content-primary antialiased;
+    overflow-x: hidden;
+    min-height: 100vh;
+    background-color: #121016; /* Deep fallback under dynamic page backgrounds */
+  }
+
+  /* Custom clean subtle scrollbars */
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #F4F4F8;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #D5D2E3;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #C5A059;
+  }
+}
+
+@layer utilities {
+  .text-shadow-hero {
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  }
+  
+  .text-shadow-subtle {
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  .brand-logo-text {
+    color: var(--brand-gold);
+    font-family: Georgia, Cambria, 'Times New Roman', Times, serif;
+    font-style: italic;
+    font-weight: 800;
+  }
+
+  .text-on-dark {
+    color: var(--text-on-dark);
+  }
+
+  .text-on-dark-muted {
+    color: var(--text-on-dark-muted);
+  }
+
+  .text-on-light {
+    color: var(--text-on-light);
+  }
+}
