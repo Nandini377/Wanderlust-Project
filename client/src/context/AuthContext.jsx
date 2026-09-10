@@ -13,7 +13,7 @@ export const AuthProvider = ({ children }) => {
       return storedUser ? JSON.parse(storedUser) : null;
     } catch (e) {
       return null;
-    }
+    } 
   });
 
   const [token, setToken] = useState(() => {
