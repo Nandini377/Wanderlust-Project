@@ -9,7 +9,7 @@ const Breadcrumb = ({ items = [] }) => {
         to="/"
         className="flex items-center hover:text-emerald-600 transition-colors flex-shrink-0"
       >
-        <Home className="w-3.5 h-3.5 mr-1" />
+        <Home className="w-3.5 h-3.5 mr-1" /> 
         <span>Home</span>
       </Link>
 
