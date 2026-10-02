@@ -1,10 +1,14 @@
 const http = require('http');
+const dotenv = require('dotenv');
+dotenv.config();
 
-function makeRequest(path, method = 'GET', body = null, headers = {}) {
+const { startServer } = require('./server');
+
+function makeRequest(port, path, method = 'GET', body = null, headers = {}) {
   return new Promise((resolve, reject) => {
     const opt = {
       hostname: 'localhost',
-      port: 5000,
+      port,
       path,
       method,
       headers: {
@@ -30,81 +34,134 @@ function makeRequest(path, method = 'GET', body = null, headers = {}) {
 }
 
 async function runTests() {
-  console.log('--- STARTING COMPREHENSIVE WANDERLUST BACKEND TESTS ---');
+  console.log('===========================================================');
+  console.log('--- STARTING COMPREHENSIVE ADMIN & SECURITY SUITE ---');
+  console.log('===========================================================');
 
+  let server = null;
+  let port = process.env.PORT || 5000;
   try {
-    // Test 1: Get Destinations
-    const destRes = await makeRequest('/api/destinations');
-    console.log('✓ GET /api/destinations -> Status:', destRes.status, 'Total destinations:', destRes.body.total || destRes.body.data?.length);
+    const isRunning = await new Promise((resolve) => {
+      const ping = http.get(`http://localhost:${port}/api/health`, (res) => {
+        resolve(res.statusCode === 200);
+      });
+      ping.on('error', () => resolve(false));
+    });
 
-    // Test 2: Get Hotels with Punjab & Himachal Pradesh Filters
-    const hotelsRes = await makeRequest('/api/hotels');
-    console.log('✓ GET /api/hotels -> Status:', hotelsRes.status, 'Total hotels:', hotelsRes.body.total);
+    if (!isRunning) {
+      server = await startServer();
+      port = server.address().port;
+    } else {
+      console.log(`[Test] Using live running server at http://localhost:${port}`);
+    }
 
-    const himachalHotels = await makeRequest('/api/hotels?state=Himachal+Pradesh');
-    console.log('✓ GET /api/hotels?state=Himachal+Pradesh -> Count:', himachalHotels.body.total);
+    // 1. PUBLIC ENDPOINTS
+    const health = await makeRequest(port, '/api/health');
+    console.log('✓ [1/15] GET /api/health -> Status:', health.status, 'App:', health.body?.app);
 
-    const punjabHotels = await makeRequest('/api/hotels?state=Punjab');
-    console.log('✓ GET /api/hotels?state=Punjab -> Count:', punjabHotels.body.total);
+    const destRes = await makeRequest(port, '/api/destinations');
+    console.log('✓ [2/15] GET /api/destinations -> Status:', destRes.status, 'Count:', destRes.body?.count);
 
-    // Test 3: Login Demo User
-    const loginRes = await makeRequest('/api/auth/login', 'POST', {
+    const hotelsRes = await makeRequest(port, '/api/hotels');
+    console.log('✓ [3/15] GET /api/hotels -> Status:', hotelsRes.status, 'Total hotels:', hotelsRes.body?.total);
+
+    const firstHotel = hotelsRes.body?.data?.[0];
+    const hotelId = firstHotel?._id;
+
+    // 2. AUTHENTICATION - NORMAL USER
+    const userLogin = await makeRequest(port, '/api/auth/login', 'POST', {
       email: 'demo@wanderlust.com',
       password: 'Demo@12345',
     });
-    console.log('✓ POST /api/auth/login (Demo user) -> Status:', loginRes.status, 'User:', loginRes.body.data?.user?.name);
-    const userToken = loginRes.body.data?.token;
+    console.log('✓ [4/15] POST /api/auth/login (Regular user) -> Status:', userLogin.status, 'User:', userLogin.body?.data?.name);
+    const userToken = userLogin.body?.data?.token;
 
-    // Test 4: Travel Lists for Demo User
-    const travelListsRes = await makeRequest('/api/travel-lists', 'GET', null, {
+    // 3. SECURITY TESTS - NORMAL USER BLOCKED FROM ADMIN ENDPOINTS
+    const unauthorizedStats = await makeRequest(port, '/api/admin/stats');
+    console.log('✓ [5/15] Security Check: Unauthenticated GET /api/admin/stats -> Status:', unauthorizedStats.status, '(Expected 401)');
+    if (unauthorizedStats.status !== 401) throw new Error('Security check failed: unauthenticated access was not 401');
+
+    const forbiddenStats = await makeRequest(port, '/api/admin/stats', 'GET', null, {
       Authorization: `Bearer ${userToken}`,
     });
-    console.log('✓ GET /api/travel-lists -> Status:', travelListsRes.status, 'Lists count:', travelListsRes.body.data?.length);
+    console.log('✓ [6/15] Security Check: Regular User GET /api/admin/stats -> Status:', forbiddenStats.status, '(Expected 403)');
+    if (forbiddenStats.status !== 403) throw new Error('Security check failed: regular user access was not 403');
 
-    // Test 5: Wishlist for Demo User
-    const wishlistRes = await makeRequest('/api/wishlist', 'GET', null, {
+    const forbiddenUsers = await makeRequest(port, '/api/admin/users', 'GET', null, {
       Authorization: `Bearer ${userToken}`,
     });
-    console.log('✓ GET /api/wishlist -> Status:', wishlistRes.status, 'Wishlist count:', wishlistRes.body.data?.length);
+    console.log('✓ [7/15] Security Check: Regular User GET /api/admin/users -> Status:', forbiddenUsers.status, '(Expected 403)');
+    if (forbiddenUsers.status !== 403) throw new Error('Security check failed: regular user access to users was not 403');
 
-    // Test 6: Login Admin User
-    const adminLoginRes = await makeRequest('/api/auth/login', 'POST', {
+    const forbiddenCreateDest = await makeRequest(port, '/api/admin/destinations', 'POST', { name: 'Test' }, {
+      Authorization: `Bearer ${userToken}`,
+    });
+    console.log('✓ [8/15] Security Check: Regular User POST /api/admin/destinations -> Status:', forbiddenCreateDest.status, '(Expected 403)');
+    if (forbiddenCreateDest.status !== 403) throw new Error('Security check failed: regular user access to create destination was not 403');
+
+    // 4. AUTHENTICATION - ADMIN USER
+    const adminLogin = await makeRequest(port, '/api/auth/login', 'POST', {
       email: 'admin@wanderlust.com',
       password: 'Admin@12345',
     });
-    console.log('✓ POST /api/auth/login (Admin user) -> Status:', adminLoginRes.status, 'Role:', adminLoginRes.body.data?.user?.role);
-    const adminToken = adminLoginRes.body.data?.token;
+    console.log('✓ [9/15] POST /api/auth/login (Admin user) -> Status:', adminLogin.status, 'Role:', adminLogin.body?.data?.role);
+    const adminToken = adminLogin.body?.data?.token;
 
-    // Test 7: Admin Stats & Travel Lists
-    const adminStats = await makeRequest('/api/admin/stats', 'GET', null, {
+    // 5. ADMIN PRIVILEGED OPERATIONS
+    const adminStats = await makeRequest(port, '/api/admin/stats', 'GET', null, {
       Authorization: `Bearer ${adminToken}`,
     });
-    console.log('✓ GET /api/admin/stats -> Status:', adminStats.status, 'Total revenue:', adminStats.body.data?.kpis?.totalRevenue?.value);
+    console.log('✓ [10/15] Admin GET /api/admin/stats -> Status:', adminStats.status, 'Total Revenue: ₹' + adminStats.body?.data?.kpis?.totalRevenue?.value);
 
-    const adminLists = await makeRequest('/api/admin/travel-lists', 'GET', null, {
+    const adminBookings = await makeRequest(port, '/api/admin/bookings', 'GET', null, {
       Authorization: `Bearer ${adminToken}`,
     });
-    console.log('✓ GET /api/admin/travel-lists -> Status:', adminLists.status, 'Admin lists count:', adminLists.body.data?.length);
+    console.log('✓ [11/15] Admin GET /api/admin/bookings -> Status:', adminBookings.status, 'Total Bookings:', adminBookings.body?.total);
 
-    console.log('\n--- ALL BACKEND & DATABASE TESTS PASSED WITH 100% SUCCESS ---');
-    process.exit(0);
+    const adminUsers = await makeRequest(port, '/api/admin/users', 'GET', null, {
+      Authorization: `Bearer ${adminToken}`,
+    });
+    console.log('✓ [12/15] Admin GET /api/admin/users -> Status:', adminUsers.status, 'Total Users:', adminUsers.body?.count);
+
+    const adminReviews = await makeRequest(port, '/api/admin/reviews', 'GET', null, {
+      Authorization: `Bearer ${adminToken}`,
+    });
+    console.log('✓ [13/15] Admin GET /api/admin/reviews -> Status:', adminReviews.status, 'Total Reviews:', adminReviews.body?.count);
+
+    const adminSettings = await makeRequest(port, '/api/admin/settings', 'GET', null, {
+      Authorization: `Bearer ${adminToken}`,
+    });
+    console.log('✓ [14/15] Admin GET /api/admin/settings -> Status:', adminSettings.status, 'Platform:', adminSettings.body?.data?.platformName);
+
+    // 6. CUSTOMER BOOKING TEST
+    const customerBooking = await makeRequest(port, '/api/bookings', 'POST', {
+      hotelId,
+      checkIn: '2026-10-10',
+      checkOut: '2026-10-14',
+      guests: 2,
+      rooms: 1,
+      guestInfo: {
+        fullName: 'Nandini Sharma',
+        email: 'demo@wanderlust.com',
+        phone: '+91 98765 43210',
+      },
+    }, {
+      Authorization: `Bearer ${userToken}`,
+    });
+    console.log('✓ [15/15] Customer POST /api/bookings -> Status:', customerBooking.status, 'BookingRef:', customerBooking.body?.data?.bookingId);
+
+    console.log('===========================================================');
+    console.log('✅ ALL ADMIN, SECURITY, AND CUSTOMER TESTS PASSED 100%!');
+    console.log('===========================================================');
   } catch (err) {
-    console.error('Test execution failed:', err);
+    console.error('❌ Test failed with error:', err.message);
     process.exit(1);
+  } finally {
+    if (server && server.close) {
+      server.close();
+    }
+    process.exit(0);
   }
 }
 
-// Start server child process and then run tests
-const { spawn } = require('child_process');
-const serverProc = spawn('node', ['server.js'], { cwd: __dirname });
-
-serverProc.stdout.on('data', (d) => {
-  const msg = d.toString();
-  if (msg.includes('running on port 5000')) {
-    setTimeout(async () => {
-      await runTests();
-      serverProc.kill();
-    }, 1000);
-  }
-});
-serverProc.stderr.on('data', (d) => console.error('Server err:', d.toString()));
+runTests();

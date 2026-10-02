@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, Shield, User, Sparkles } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Shield, User, Sparkles } from 'lucide-react'; //icons 
 import { useAuth } from '../context/AuthContext';
 
 const Login = () => {
@@ -8,9 +8,9 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); //to track login process
 
-  const { login, demoLogin, isAuthenticated } = useAuth();
+  const { login, demoLogin, isAuthenticated } = useAuth(); //login status
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -24,22 +24,22 @@ const Login = () => {
   }, [isAuthenticated, navigate, from]);
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    e.preventDefault(); //stop reloading
     setError('');
 
-    if (!email.trim() || !password) {
+    if (!email.trim() || !password) { //check it's not empty
       setError('Please enter both your email and password.');
       return;
     }
 
     try {
       setLoading(true);
-      await login(email.trim(), password);
+      await login(email.trim(), password); //call login function
       navigate(from, { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid email or password. Please verify your credentials.');
     } finally {
-      setLoading(false);
+      setLoading(false); //both cases mein loading false krta h
     }
   };
 
@@ -192,3 +192,14 @@ const Login = () => {
 };
 
 export default Login;
+
+
+
+
+
+
+
+
+
+
+

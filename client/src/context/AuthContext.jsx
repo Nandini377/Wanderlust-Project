@@ -6,9 +6,27 @@ import { mockUsers } from '../data/mockData';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  // Initialize user and token strictly from localStorage
+  // Initialize user and token strictly from localStorage, sanitizing legacy mock tokens
+  const [token, setToken] = useState(() => {
+    try {
+      const storedToken = localStorage.getItem('wanderlust_token');
+      if (storedToken && (storedToken.startsWith('mock_') || storedToken.split('.').length !== 3)) {
+        localStorage.removeItem('wanderlust_token');
+        localStorage.removeItem('wanderlust_user');
+        return null;
+      }
+      return storedToken || null;
+    } catch (e) {
+      return null;
+    }
+  });
+
   const [user, setUser] = useState(() => {
     try {
+      const storedToken = localStorage.getItem('wanderlust_token');
+      if (!storedToken || storedToken.startsWith('mock_') || storedToken.split('.').length !== 3) {
+        return null;
+      }
       const storedUser = localStorage.getItem('wanderlust_user');
       return storedUser ? JSON.parse(storedUser) : null;
     } catch (e) {
@@ -16,16 +34,41 @@ export const AuthProvider = ({ children }) => {
     }
   });
 
-  const [token, setToken] = useState(() => {
-    try {
-      return localStorage.getItem('wanderlust_token') || null;
-    } catch (e) {
-      return null;
-    }
-  });
-
   const [loading, setLoading] = useState(false);
   const { success, error: toastError } = useToast();
+
+  // Validate session on mount with backend MongoDB user record
+  useEffect(() => {
+    const verifySession = async () => {
+      const currentToken = localStorage.getItem('wanderlust_token');
+      if (!currentToken || currentToken.startsWith('mock_') || currentToken.split('.').length !== 3) {
+        if (currentToken) {
+          localStorage.removeItem('wanderlust_token');
+          localStorage.removeItem('wanderlust_user');
+          setToken(null);
+          setUser(null);
+        }
+        return;
+      }
+
+      try {
+        const res = await api.get('/auth/me');
+        if (res.data && res.data.success) {
+          const freshUser = res.data.data;
+          setUser(freshUser);
+          localStorage.setItem('wanderlust_user', JSON.stringify(freshUser));
+        }
+      } catch (err) {
+        console.warn('[AuthContext] Session invalid or token expired. Clearing stored credentials:', err.message);
+        localStorage.removeItem('wanderlust_token');
+        localStorage.removeItem('wanderlust_user');
+        setToken(null);
+        setUser(null);
+      }
+    };
+
+    verifySession();
+  }, []);
 
   const login = async (email, password) => {
     try {

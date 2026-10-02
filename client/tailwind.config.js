@@ -7,41 +7,57 @@ export default {
   theme: {
     extend: {
       colors: {
+        wl: {
+          primary: '#075E54', // Primary Emerald
+          dark: '#043F39', // Dark Emerald
+          secondary: '#0D806F', // Secondary Emerald
+          light: '#E8F5F1', // Light Green
+          bg: '#F8FAF9', // Main Background
+          footer: '#071014', // Footer / Dark Background
+          gold: '#F5B301', // Gold Accent
+        },
         brand: {
-          // Signature Luxury Warm Gold
-          gold: '#C5A059',
-          'gold-hover': '#B38E46',
-          'gold-light': '#FBF6EB',
+          // Signature Luxury Emerald & Gold
+          emerald: '#075E54',
+          'emerald-dark': '#043F39',
+          'emerald-light': '#E8F5F1',
+          'emerald-secondary': '#0D806F',
+          gold: '#F5B301',
+          'gold-hover': '#DF9F00',
+          'gold-light': '#FFF8E7',
           'gold-muted': '#D8C49D',
-          // Interactive Royal Purple
-          50: '#F7F5FF',
-          100: '#F3EFFF',
-          200: '#E2D9FF',
-          300: '#C4B3FF',
-          400: '#9B82FF',
-          500: '#7048FF',
-          600: '#5B2EFF',
-          700: '#4820D9',
-          800: '#3516A6',
-          900: '#230E73',
+          // Theme scale
+          50: '#E8F5F1',
+          100: '#D1ECE4',
+          200: '#A3D9C9',
+          300: '#75C5AE',
+          400: '#47B293',
+          500: '#0D806F',
+          600: '#075E54',
+          700: '#043F39',
+          800: '#032C28',
+          900: '#071014',
         },
         surface: {
-          DEFAULT: '#FAFAF9', // Warm neutral background
+          DEFAULT: '#F8FAF9', // Warm neutral WanderLust background
           card: '#FFFFFF',
-          dark: '#12111E',
-          admin: '#0F0E17',
-          adminCard: '#181628',
-          adminBorder: '#27243E',
+          dark: '#071014',
+          admin: '#F8FAF9',
+          adminCard: '#FFFFFF',
+          adminBorder: '#E2E8F0',
+          adminDark: '#071014',
+          adminDarkCard: '#0D1B20',
+          adminDarkBorder: '#1A2C34',
         },
         content: {
-          primary: '#1C1917', // Deep charcoal / warm stone for high contrast
-          secondary: '#57534E', // Muted warm stone
-          muted: '#78716C',
+          primary: '#071014',
+          secondary: '#4A5568',
+          muted: '#718096',
         },
-        borderLight: '#E7E5E4',
-        ratingGold: '#F4B400',
+        borderLight: '#E2E8F0',
+        ratingGold: '#F5B301',
         dangerRed: '#E05252',
-        successGreen: '#18A873',
+        successGreen: '#075E54',
       },
       fontFamily: {
         sans: ['Inter', 'Poppins', 'sans-serif'],

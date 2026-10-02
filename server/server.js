@@ -68,17 +68,23 @@ const startServer = async () => {
       await seedDatabase();
     }
 
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log(`====================================================`);
       console.log(`🚀 WanderLust Server running on port ${PORT}`);
       console.log(`🌟 Mode: ${process.env.NODE_ENV || 'development'}`);
       console.log(`🌐 Base URL: http://localhost:${PORT}/api/health`);
       console.log(`====================================================`);
     });
+
+    return server;
   } catch (error) {
     console.error('Server startup failed:', error.message);
     process.exit(1);
   }
 };
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = { app, startServer };

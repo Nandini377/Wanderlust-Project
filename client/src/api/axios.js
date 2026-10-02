@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { mockApiHandler } from './mockService';
 
 const api = axios.create({
   baseURL: '/api',
@@ -20,26 +19,15 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Client-side Mock Adapter interceptor for 100% standalone frontend execution
-api.interceptors.request.use(async (config) => {
-  // If in standalone frontend mode or backend is absent, fulfill via mockService
-  const mockResponse = await mockApiHandler(config);
-  config.adapter = () =>
-    Promise.resolve({
-      data: mockResponse.data,
-      status: 200,
-      statusText: 'OK',
-      headers: {},
-      config,
-      request: {},
-    });
-  return config;
-});
-
 // Response interceptor
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.response && error.response.status === 401) {
+      // Automatically purge stale or failed credentials on 401
+      localStorage.removeItem('wanderlust_token');
+      localStorage.removeItem('wanderlust_user');
+    }
     const message =
       error.response?.data?.message ||
       error.message ||

@@ -15,9 +15,11 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useAdminTheme } from '../context/AdminThemeContext';
 
 const AdminSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
-  const { logout, user } = useAuth();
+  const { logout } = useAuth();
+  const { isDark } = useAdminTheme();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -37,18 +39,18 @@ const AdminSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
   ];
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-surface-admin text-gray-300 border-r border-surface-adminBorder">
+    <div className="flex flex-col h-full bg-[#043F39] text-white border-r border-[#075E54] transition-colors duration-200">
       {/* Brand Header */}
-      <div className="p-6 flex items-center justify-between border-b border-surface-adminBorder">
+      <div className="p-6 flex items-center justify-between border-b border-[#075E54]">
         <Link to="/admin" className="flex items-center space-x-3 group">
-          <div className="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md">
+          <div className="w-9 h-9 rounded-xl bg-[#075E54] flex items-center justify-center text-[#F5B301] shadow-md border border-[#0D806F]/40">
             <Compass className="w-5 h-5" />
           </div>
           <div>
             <span className="text-lg font-bold tracking-tight text-white">
-              Wander<span className="text-brand-400">Lust</span>
+              Wander<span className="text-[#F5B301]">Lust</span>
             </span>
-            <span className="block text-[10px] font-bold tracking-wider text-brand-400 uppercase">
+            <span className="block text-[10px] font-bold tracking-wider text-[#A3D9C9] uppercase">
               Admin Portal
             </span>
           </div>
@@ -57,7 +59,7 @@ const AdminSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
         {setIsMobileOpen && (
           <button
             onClick={() => setIsMobileOpen(false)}
-            className="p-1 rounded-lg text-gray-400 hover:text-white lg:hidden"
+            className="p-1 rounded-lg lg:hidden text-[#E8F5F1] hover:text-white hover:bg-[#075E54]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -66,7 +68,7 @@ const AdminSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
 
       {/* Navigation Links */}
       <div className="flex-grow p-4 space-y-1 overflow-y-auto">
-        <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+        <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-[#A3D9C9]/80">
           Management
         </div>
 
@@ -79,8 +81,8 @@ const AdminSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
             className={({ isActive }) =>
               `flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                 isActive
-                  ? 'bg-brand-600 text-white shadow-md shadow-brand-900/30'
-                  : 'text-gray-400 hover:bg-surface-adminCard hover:text-white'
+                  ? 'bg-[#0D806F] text-white shadow-md border-l-4 border-[#F5B301]'
+                  : 'text-[#E8F5F1] hover:bg-[#075E54]/70 hover:text-white'
               }`
             }
           >
@@ -91,10 +93,10 @@ const AdminSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
       </div>
 
       {/* Footer / Back to Site & Logout */}
-      <div className="p-4 border-t border-surface-adminBorder space-y-2">
+      <div className="p-4 border-t border-[#075E54] space-y-2">
         <Link
           to="/"
-          className="flex items-center space-x-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-400 hover:bg-surface-adminCard hover:text-brand-400 transition-colors"
+          className="flex items-center space-x-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#E8F5F1] hover:bg-[#075E54]/70 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Live Website</span>
@@ -102,7 +104,7 @@ const AdminSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
 
         <button
           onClick={handleLogout}
-          className="w-full flex items-center space-x-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-dangerRed hover:bg-rose-950/30 transition-colors"
+          className="w-full flex items-center space-x-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-950/40 hover:text-rose-200 transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>Sign Out</span>

@@ -10,7 +10,10 @@ const protect = async (req, res, next) => {
   ) {
     try {
       token = req.headers.authorization.split(' ')[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'wanderlust_super_secret_jwt_key_2026');
+      const decoded = jwt.verify(
+        token,
+        process.env.JWT_SECRET || 'wanderlust_super_secret_jwt_key_2026_explore_dream_discover'
+      );
       req.user = await User.findById(decoded.id).select('-password');
 
       if (!req.user) {
@@ -38,7 +41,10 @@ const optionalProtect = async (req, res, next) => {
   ) {
     try {
       token = req.headers.authorization.split(' ')[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'wanderlust_super_secret_jwt_key_2026');
+      const decoded = jwt.verify(
+        token,
+        process.env.JWT_SECRET || 'wanderlust_super_secret_jwt_key_2026_explore_dream_discover'
+      );
       req.user = await User.findById(decoded.id).select('-password');
     } catch (error) {
       // Ignore token failure for optional endpoints
